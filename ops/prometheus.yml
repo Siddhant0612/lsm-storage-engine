@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: engine
+    scheme: https
+    authorization:
+      credentials_file: /tls/token
+    tls_config:
+      ca_file: /tls/cert.pem
+    static_configs:
+      - targets: ['engine:8787']

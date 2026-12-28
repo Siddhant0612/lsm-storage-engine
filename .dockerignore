@@ -1,0 +1,9 @@
+*
+!include/
+!include/**
+!src/
+!src/**
+!network/
+!network/**
+!Makefile
+**/__pycache__/

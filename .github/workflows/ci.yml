@@ -1,0 +1,30 @@
+name: Storage engine checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --parallel 2
+      - run: ctest --test-dir build --output-on-failure
+      - run: bash tests/smoke.sh
+      - run: python3 tests/network_test.py
+      - if: runner.os == 'Linux'
+        run: python3 tests/network_test.py --tls
+  sanitizer:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        sanitizer: ['address,undefined', 'thread']
+    steps:
+      - uses: actions/checkout@v4
+      - run: make test CXXFLAGS="-std=c++17 -g -O1 -fno-omit-frame-pointer -fsanitize=${{ matrix.sanitizer }}"
+        env:
+          UBSAN_OPTIONS: halt_on_error=1
+          TSAN_OPTIONS: halt_on_error=1

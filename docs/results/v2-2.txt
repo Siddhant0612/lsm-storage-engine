@@ -1,0 +1,8 @@
+Operations per phase: 100000 | value: 100 bytes | WAL fsync: ON
+Sequential PUT          16360.36 op/s  p50 2.18 us  p95 3.46 us  p99 16.25 us
+Random GET hit          59183.57 op/s  p50 14.15 us  p95 21.96 us  p99 64.97 us
+Random GET miss       4145226.86 op/s  p50 0.16 us  p95 0.27 us  p99 0.41 us
+Sequential DELETE       76684.40 op/s  p50 1.30 us  p95 1.96 us  p99 3.47 us
+Final SSTables: 1, disk table bytes: 16
+Flush output bytes: 14382228 | compaction output bytes: 231181172
+Microbenchmark only; cache, OS, disk and durability mode affect results.

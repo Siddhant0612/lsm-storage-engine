@@ -1,0 +1,39 @@
+services:
+  engine:
+    build: .
+    user: "${RUN_UID}:${RUN_GID}"
+    environment:
+      LSM_TOKEN: ${LSM_TOKEN:?run scripts/stack.sh}
+    command: ["--bind", "0.0.0.0", "--cert", "/tls/cert.pem", "--key", "/tls/key.pem"]
+    ports: ["127.0.0.1:8787:8787"]
+    volumes:
+      - ./stack-data:/data
+      - ./.secrets/key.pem:/tls/key.pem:ro
+      - ./.secrets/cert.pem:/tls/cert.pem:ro
+    restart: unless-stopped
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "python3", "-c", "from network.client import Client; Client('https://127.0.0.1:8787',cafile='/tls/cert.pem').call('/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    user: "${RUN_UID}:${RUN_GID}"
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/tmp/metrics"]
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./.secrets/token:/tls/token:ro
+      - ./.secrets/cert.pem:/tls/cert.pem:ro
+    depends_on: [engine]
+  grafana:
+    image: grafana/grafana:11.5.2
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?run scripts/stack.sh}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./ops/provisioning:/etc/grafana/provisioning:ro
+      - ./ops/dashboards:/dashboards:ro
+    depends_on: [prometheus]
