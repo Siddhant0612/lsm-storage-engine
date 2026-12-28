@@ -1,4 +1,4 @@
-# LSM Engine 3.0
+# LSM Engine 
 
 A C++17 embedded key-value engine with an optional HTTP service and Python SDK.
 V3 targets the repeated full rewrites observed in V2. Background compaction now
